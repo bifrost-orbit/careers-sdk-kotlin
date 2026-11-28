@@ -20,6 +20,11 @@ public class CareersSignedOutException(message: String, code: String = "unauthor
 public class CareersNotFoundException(message: String, code: String = "not_found") :
     CareersOrbitException(404, code, message)
 
+/** The organisation's Careers Orbit trial or plan has ended, so the career site is paused. Never retried. */
+public class CareersSubscriptionInactiveException(
+    message: String = "The career site is paused because the organisation's Careers Orbit trial or plan has ended. Nothing is deleted, and it comes back as soon as an owner chooses a plan.",
+) : CareersOrbitException(402, "subscription_inactive", message)
+
 /** Too many requests. [retryAfter] is the number of seconds to wait. */
 public class CareersRateLimitedException(message: String, public val retryAfter: Int) :
     CareersOrbitException(429, "rate_limited", message)

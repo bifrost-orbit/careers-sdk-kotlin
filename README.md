@@ -78,7 +78,7 @@ val site = careers.getSite()
 | `getFilters(locale)` | Departments, locations, job types and workplaces that have live jobs, with counts |
 | `getSite(locale)` | The career site's name, introduction, logo, colours, languages and current privacy notice |
 | `getSitemap()` | Every live job with its address in each language |
-| `apply(slug, application, files)` | Sends an application. A second one to the same job from the same email updates the first. |
+| `apply(slug, application, files)` | Sends an application. A second one to the same job from the same email keeps the first unchanged, and the confirmation email points the person to the candidate portal. |
 | `joinTalentPool(signup)` | Keeps someone's details for future jobs |
 | `trackJob(slug, TrackKind.VIEW)` | Counts a view or an apply start for the reports. Never throws. |
 
@@ -147,12 +147,15 @@ Failed calls throw a `CareersOrbitException`, or one of its kinds. Each has the 
 | `CareersNotFoundException` | No such job, or it isn't live |
 | `CareersUnauthorizedException` | A missing, wrong, revoked or expired key |
 | `CareersSignedOutException` | The candidate's portal session is missing or has expired |
+| `CareersSubscriptionInactiveException` | The organisation's Careers Orbit trial or plan has ended, so the career site is paused (`402`). Not retried. |
 | `CareersRateLimitedException` | Too many requests. `retryAfter` is the number of seconds to wait. |
 | `CareersServerException` | Careers Orbit failed, could not be reached or did not answer in time, after every retry |
 | `CareersDecodingException` | The answer could not be decoded |
 | `CareersOrbitException` | Anything else, such as `422` with the code `invalid` |
 
 Reads are retried twice after network and server errors, with back-off. Applications, sign-ups and portal changes are sent once. Cancelling the coroutine cancels the request.
+
+When your organisation's Careers Orbit trial or plan has ended, the career site is paused: every call, from the client and the portal, throws `CareersSubscriptionInactiveException` (status `402`, code `subscription_inactive`) straight away, without retrying, whatever code the API sends. Catch it and show a calm "temporarily unavailable" message instead of the jobs. Nothing is deleted, and jobs and applications come back as soon as an owner chooses a plan.
 
 ## Develop
 

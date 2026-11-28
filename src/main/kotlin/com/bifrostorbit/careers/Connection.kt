@@ -79,6 +79,7 @@ internal class Connection(
                 }
                 response.code == 401 -> throw onUnauthorized?.invoke(message, code ?: "unauthorized") ?: CareersUnauthorizedException(message, code ?: "unauthorized")
                 response.code == 404 -> throw CareersNotFoundException(message, code ?: "not_found")
+                response.code == 402 -> throw CareersSubscriptionInactiveException()
                 response.code == 429 -> throw CareersRateLimitedException(message, retryAfter(response.retryAfter))
                 else -> throw CareersOrbitException(response.code, code ?: "error", message)
             }
@@ -87,7 +88,7 @@ internal class Connection(
     }
 
     companion object {
-        const val VERSION: String = "0.1.0"
+        const val VERSION: String = "0.2.0"
         const val USER_AGENT: String = "careers-orbit-kotlin/$VERSION"
 
         private val sharedClient: OkHttpClient by lazy { OkHttpClient() }

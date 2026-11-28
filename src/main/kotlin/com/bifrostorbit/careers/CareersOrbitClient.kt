@@ -144,7 +144,7 @@ public class CareersOrbitClient private constructor(builder: Builder) {
     /** Where applications for a job are sent. */
     public fun applicationUrl(slug: String): String = connection.url(listOf("jobs", slug, "applications")).toString()
 
-    /** Sends an application. A second application to the same job from the same email updates the first. */
+    /** Sends an application. A second application to the same job from the same email keeps the first unchanged and answers `updated = true`. */
     @JvmSynthetic
     public suspend fun apply(
         slug: String,
